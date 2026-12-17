@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Galaxies of our Universe</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&amp;display=swap">
+<style>
+body{margin:0;font-family:'Space Grotesk',system-ui,sans-serif}
+a{color:#9fd0ff}a:hover{color:#ffffff}
+button:focus-visible,input:focus-visible{outline:2px solid #ffffff;outline-offset:3px}
+</style>
+</helmet>
+<div style="width:1200px;height:800px;display:flex;background:#070a1a;color:#e8ecff;overflow:hidden">
+<div onMouseDown="{{ dragStart }}" onMouseMove="{{ dragMove }}" onMouseUp="{{ dragEnd }}" onMouseLeave="{{ dragEnd }}" style="position:relative;width:800px;height:800px;flex:none;overflow:hidden;user-select:none;cursor:grab;background:radial-gradient(circle at 400px 400px,#141a3d 0%,#070a1a 70%)">
+<sc-for list="{{spokes}}" as="s" hint-placeholder-count="12">
+<div style="position:absolute;left:400px;top:400px;width:1px;height:362px;transform-origin:0 0;transform:rotate({{s.deg}}deg);background:#1b2252"></div>
+</sc-for>
+<sc-for list="{{rings}}" as="r" hint-placeholder-count="4">
+<div style="position:absolute;left:{{r.left}}px;top:{{r.left}}px;width:{{r.size}}px;height:{{r.size}}px;box-sizing:border-box;border:1px solid #2d3566;border-radius:50%"></div>
+</sc-for>
+<sc-for list="{{rings}}" as="r" hint-placeholder-count="4">
+<div style="position:absolute;left:400px;top:{{r.labelTop}}px;transform:translateX(-50%);white-space:nowrap;padding:0 4px;background:#070a1a;font-size:11px;color:#8a93b5;opacity:{{r.labelOpacity}}">{{r.label}}</div>
+</sc-for>
+<sc-for list="{{spokes}}" as="s" hint-placeholder-count="12">
+<div style="position:absolute;left:{{s.lx}}px;top:{{s.ly}}px;width:30px;text-align:center;font-size:11px;color:#8a93b5">{{s.label}}</div>
+</sc-for>
+<sc-for list="{{galaxies}}" as="g" hint-placeholder-count="19">
+<button aria-label="{{g.name}}" title="{{g.name}}" onMouseEnter="{{ g.pick }}" onFocus="{{ g.pick }}" onClick="{{ g.pick }}" style="position:absolute;left:{{g.left}}px;top:{{g.top}}px;width:{{g.size}}px;height:{{g.size}}px;box-sizing:border-box;padding:0;border:2px solid {{g.color}};border-radius:50%;cursor:pointer;z-index:{{g.z}};background:{{g.art}};box-shadow:{{g.shadow}}"></button>
+</sc-for>
+<div style="position:absolute;left:20px;top:20px;display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:10px;background:#0b1030;border:1px solid #2d3566;font-size:12px;color:#b9c0e0">
+<div style="display:flex;align-items:center;gap:8px"><span style="width:10px;height:10px;border-radius:50%;background:#7cc4ff"></span>Spiral</div>
+<div style="display:flex;align-items:center;gap:8px"><span style="width:10px;height:10px;border-radius:50%;background:#ffb86b"></span>Elliptical</div>
+<div style="display:flex;align-items:center;gap:8px"><span style="width:10px;height:10px;border-radius:50%;background:#a6f0c6"></span>Irregular or dwarf</div>
+<div style="display:flex;align-items:center;gap:8px"><span style="width:10px;height:10px;border-radius:50%;background:#ff8fb1"></span>Interacting</div>
+<div style="display:flex;align-items:center;gap:8px"><span style="width:10px;height:10px;border-radius:50%;background:#e7a8ff"></span>Active or quasar</div>
+</div>
+<div onMouseDown="{{ stop }}" style="position:absolute;left:20px;top:616px;width:300px;box-sizing:border-box;display:flex;flex-direction:column;gap:4px;padding:12px;border-radius:10px;background:#0b1030;border:1px solid #2d3566;font-size:13px;color:#e8ecff;cursor:default">
+<label style="display:flex;align-items:center;gap:10px;height:44px"><span style="width:48px">Zoom</span><input type="range" min="0.5" max="3" step="0.05" value="{{zoom}}" onChange="{{ onZoom }}" style="flex:1;min-width:0;height:44px;margin:0;accent-color:#9fd0ff"><span style="width:40px;text-align:right;color:#b9c0e0">{{zoomLabel}}</span></label>
+<label style="display:flex;align-items:center;gap:10px;height:44px"><span style="width:48px">Rotate</span><input type="range" min="0" max="360" step="1" value="{{rotDeg}}" onChange="{{ onRot }}" style="flex:1;min-width:0;height:44px;margin:0;accent-color:#9fd0ff"><span style="width:40px;text-align:right;color:#b9c0e0">{{rotLabel}}</span></label>
+<div style="display:flex;gap:8px;height:44px">
+<button onClick="{{ toggleSpin }}" style="flex:1;height:44px;border:1px solid #9fd0ff;border-radius:8px;background:transparent;color:#9fd0ff;font:600 13px 'Space Grotesk',system-ui,sans-serif;cursor:pointer">{{spinLabel}}</button>
+<button onClick="{{ reset }}" style="flex:1;height:44px;border:1px solid #2d3566;border-radius:8px;background:transparent;color:#e8ecff;font:600 13px 'Space Grotesk',system-ui,sans-serif;cursor:pointer">Reset view</button>
+</div>
+</div>
+</div>
+<div style="width:400px;box-sizing:border-box;padding:32px 36px;display:flex;flex-direction:column;gap:16px;background:#0e1330;border-left:1px solid #2d3566">
+<div style="display:flex;flex-direction:column;gap:8px">
+<h1 style="margin:0;font-size:34px;line-height:1.1;font-weight:700">Map of the Cosmos</h1>
+<p style="margin:0;font-size:14px;line-height:1.5;color:#b9c0e0">Earth sits at the centre. Distance runs outward on a log scale; the angle is right ascension. Drag the map to spin it, and hover a galaxy to explore.</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:12px;padding:18px;border:1px solid #2d3566;border-radius:12px;background:#141a3d">
+<div style="display:flex;align-items:center;gap:14px">
+<div style="width:80px;height:80px;flex:none;box-sizing:border-box;border-radius:50%;border:2px solid {{sel.color}};background:{{sel.art}}"></div>
+<div style="display:flex;flex-direction:column;gap:4px;min-width:0">
+<div style="font-size:12px;color:#b9c0e0">{{sel.type}}</div>
+<h2 style="margin:0;font-size:24px;line-height:1.15;font-weight:700">{{sel.name}}</h2>
+<div style="font-size:14px;font-weight:600;color:#ffd98a">{{sel.dist}}</div>
+</div>
+</div>
+<div style="font-size:13px;line-height:1.4;color:#b9c0e0">{{sel.facts}}</div>
+<p style="margin:0;font-size:14px;line-height:1.55;color:#e8ecff">{{sel.blurb}}</p>
+<a href="{{sel.url}}" target="_blank" style="display:inline-flex;align-items:center;align-self:flex-start;min-height:44px;padding:0 18px;border-radius:8px;background:#9fd0ff;color:#070a1a;font-weight:600;font-size:14px;text-decoration:none">View pictures</a>
+</div>
+<p style="margin:0;font-size:12px;line-height:1.5;color:#8a93b5">Thumbnails are stylised drawings by galaxy type, not photographs. The button opens real images.</p>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":800}}'>
+class Component extends DCLogic {
+componentWillUnmount() {
+if (this.timer) clearInterval(this.timer);
+}
+renderVals() {
+const W = 'https://en.wikipedia.org/wiki/';
+const C = { sp: '#7cc4ff', el: '#ffb86b', ir: '#a6f0c6', in: '#ff8fb1', ag: '#e7a8ff', mw: '#ffd98a' };
+const T = { sp: 'Spiral galaxy', el: 'Elliptical galaxy', ir: 'Irregular or dwarf galaxy', in: 'Interacting galaxies', ag: 'Active galaxy', mw: 'Barred spiral galaxy' };
+const data = [
+['mw',"Milky Way (you are here)",0,0,"Our home galaxy","Seen toward Sagittarius · About 100,000 light-years across","Home of the Sun, the Milky Way is a barred spiral galaxy holding hundreds of billions of stars. Because we sit inside its disc, we see it edge-on as a pale band across the night sky, and its overall shape has to be pieced together from surveys. With Andromeda it is one of the two largest members of the Local Group. A supermassive black hole, Sagittarius A*, sits at its centre.",'Milky_Way'],
+['ir',"Large Magellanic Cloud",5.4,0.163,"163,000 light-years","Dorado and Mensa · About 14,000 light-years across","The largest satellite of the Milky Way, visible to the naked eye from the Southern Hemisphere. It is an irregular galaxy with a bar-like structure and a busy star factory. The Tarantula Nebula, one of the most active star-forming regions in the Local Group, lies inside it. Supernova 1987A exploded here, the closest supernova seen in centuries.",'Large_Magellanic_Cloud'],
+['ir',"Small Magellanic Cloud",0.88,0.2,"200,000 light-years","Tucana · About 7,000 light-years across","A dwarf galaxy that orbits the Milky Way and also feels the pull of its larger neighbour, the Large Magellanic Cloud. Their interactions have stretched gas into the Magellanic Stream, a long trail of material. Its stars contain few heavy elements, so studying them shows astronomers what stellar life was like in a younger universe.",'Small_Magellanic_Cloud'],
+['sp',"Andromeda (M31)",0.71,2.5,"2.5 million light-years","Andromeda · Over 200,000 light-years across","The nearest large galaxy, and the most distant object most people can see without a telescope: a faint smear on dark autumn nights. This spiral may hold a trillion stars. It is moving toward us, and astronomers expect it to merge with the Milky Way in several billion years. Its satellite galaxies include M32 and M110.",'Andromeda_Galaxy'],
+['sp',"Triangulum (M33)",1.56,2.7,"2.7 million light-years","Triangulum · About 60,000 light-years across","The third-largest member of the Local Group after Andromeda and the Milky Way. This loosely wound spiral is rich in gas and forms stars at a steady pace. It hosts NGC 604, one of the largest star-forming regions known in the Local Group. Under very dark skies it can be seen with the naked eye.",'Triangulum_Galaxy'],
+['sp',"Sculptor Galaxy (NGC 253)",0.79,11,"11 million light-years","Sculptor · About 90,000 light-years across","A dusty spiral seen nearly edge-on, and one of the brightest galaxies beyond the Local Group. It is a starburst galaxy, forming new stars much faster than the Milky Way does. Powerful winds from those young stars blow gas out of its disc. It is the main member of the nearby Sculptor Group.",'Sculptor_Galaxy'],
+['sp',"Bode's Galaxy (M81)",9.93,12,"12 million light-years","Ursa Major · About 90,000 light-years across","A grand-design spiral with well-defined arms, bright enough to see in binoculars. It leads a group of galaxies that includes the starburst galaxy M82, with which it has interacted in the past few hundred million years. At its centre lies a supermassive black hole.",'Messier_81'],
+['ag',"Centaurus A",13.42,13,"13 million light-years","Centaurus · About 60,000 light-years across","The closest radio-loud active galaxy. Its giant elliptical body is cut by a dark lane of dust, a sign that it swallowed a smaller spiral galaxy long ago. A supermassive black hole at its heart launches jets that inflate radio lobes far larger than the galaxy itself.",'Centaurus_A'],
+['sp',"Black Eye Galaxy (M64)",12.94,17,"17 million light-years","Coma Berenices · About 54,000 light-years across","It gets its name from the dark band of dust sweeping across one side of its bright core. Its gas behaves oddly: the outer regions rotate in the opposite direction to the inner ones, probably left over from a merger with a smaller galaxy. This may help feed the star formation in a ring around the nucleus.",'Black_Eye_Galaxy'],
+['sp',"Pinwheel Galaxy (M101)",14.05,21,"21 million light-years","Ursa Major · About 170,000 light-years across","A large face-on spiral, about twice the width of the Milky Way. Its lopsided arms are probably the result of gravitational encounters with companion galaxies. It is dotted with giant star-forming regions that show up even in small images. Supernovae have been seen in it several times, including in 2011.",'Pinwheel_Galaxy'],
+['in',"Whirlpool Galaxy (M51)",13.5,23,"23 million light-years","Canes Venatici · About 76,000 light-years across","A classic grand-design spiral, and the first galaxy in which spiral structure was recognised, by Lord Rosse in 1845. A smaller companion, NGC 5195, is passing close by, and the encounter appears to sharpen the arms and trigger star formation.",'Whirlpool_Galaxy'],
+['el',"Sombrero Galaxy (M104)",12.67,29,"29 million light-years","Virgo · About 50,000 light-years across","It looks like a wide-brimmed hat: a bright central bulge circled by a thick dark lane of dust, seen almost edge-on. The bulge is unusually large, and the galaxy carries a big halo of old stars and many globular clusters. Its central black hole is estimated at roughly a billion solar masses.",'Sombrero_Galaxy'],
+['in',"Antennae Galaxies",12.02,45,"45 to 65 million light-years","Corvus · Tails stretch well beyond the galaxies","A pair of galaxies, NGC 4038 and NGC 4039, caught in a collision that began a few hundred million years ago. Long curved tails of stars and gas, which gave them their name, were thrown out by the encounter, and the crash has set off intense bursts of star formation. A merger like this may preview what awaits the Milky Way and Andromeda.",'Antennae_Galaxies'],
+['el',"Virgo A (M87)",12.51,54,"54 million light-years","Virgo · About 120,000 light-years across","A giant elliptical galaxy at the centre of the Virgo Cluster. Its core black hole, about 6.5 billion times the mass of the Sun, was the first ever imaged, by the Event Horizon Telescope in 2019. A jet of particles moving near the speed of light stretches for thousands of light-years, and the galaxy is surrounded by thousands of globular clusters.",'Messier_87'],
+['ag',"Perseus A (NGC 1275)",3.33,235,"235 million light-years","Perseus · Central galaxy of a rich cluster","The bright central galaxy of the Perseus Cluster, one of the most massive structures nearby. Red filaments of gas stream around it, held in shape by magnetic fields and stirred by activity from the black hole in its core. It is a strong source of radio waves and X-rays.",'NGC_1275'],
+['in',"Stephan's Quintet",22.6,290,"About 290 million light-years","Pegasus · Four interacting galaxies plus one in front","A compact group of five galaxies in Pegasus, first described by Édouard Stephan in 1877. Four are truly bound together and interacting, while the fifth, NGC 7320, is a foreground galaxy much closer to us. Shocks from the interactions heat the gas between them. The group was among the first targets shown by the James Webb Space Telescope.",'Stephan%27s_Quintet'],
+['el',"NGC 4889 (Coma Cluster)",13.0,320,"320 million light-years","Coma Berenices · Among the largest nearby galaxies","A supergiant elliptical galaxy and the brightest member of the Coma Cluster, which holds thousands of galaxies. Its central black hole is among the most massive ever measured, at roughly 20 billion solar masses. The galaxy is wrapped in a very extended, diffuse halo of stars.",'NGC_4889'],
+['in',"Cartwheel Galaxy",0.62,500,"About 500 million light-years","Sculptor · About 145,000 light-years across","A ring galaxy. A smaller galaxy punched through its centre a few hundred million years ago, and the shock rippled outward like a wave in a pond, triggering star formation in the bright outer ring. Spoke-like features connect the ring to the remaining core, and small companion galaxies lie nearby.",'Cartwheel_Galaxy'],
+['ag',"Quasar 3C 273",12.49,2440,"2.4 billion light-years","Virgo · One of the closest bright quasars","The first quasar to be identified, in the early 1960s, when astronomers realised its spectrum was strongly redshifted. It is powered by a supermassive black hole swallowing gas, and it shines so brightly that a good amateur telescope can pick it out despite the distance. A jet extends far beyond its host galaxy.",'3C_273']
+];
+const st = this.state || {};
+const selId = st.selId != null ? st.selId : 3;
+const rot = st.rot || 0;
+const zoom = st.zoom || 1;
+const PI = Math.PI;
+const art = (t, i) => {
+const a = (i * 47) % 360;
+if (t === 'mw') return 'radial-gradient(circle,#fff4d0 0,#ffd98a 14%,transparent 40%),repeating-conic-gradient(from ' + a + 'deg,#ffd98a 0 22deg,#2a1d0c 22deg 55deg)';
+if (t === 'sp') return 'radial-gradient(circle,#fff4d0 0,#ffe29a 12%,transparent 38%),repeating-conic-gradient(from ' + a + 'deg,#7cc4ff 0 22deg,#16224f 22deg 55deg)';
+if (t === 'el') return 'radial-gradient(circle,#fff6dc 0,#ffb86b 30%,#7a3d12 62%,#0b1030 100%)';
+if (t === 'ir') return 'radial-gradient(circle at 35% 40%,#a6f0c6 0,transparent 38%),radial-gradient(circle at 66% 62%,#d8fff0 0,transparent 32%),#0b1030';
+if (t === 'in') return 'radial-gradient(circle at 30% 35%,#ffd0de 0,transparent 34%),radial-gradient(circle at 70% 65%,#ff8fb1 0,transparent 38%),#0b1030';
+return 'radial-gradient(circle,#fff 0,#e7a8ff 20%,transparent 52%),linear-gradient(90deg,transparent 38%,rgba(231,168,255,0.5) 50%,transparent 62%),#0b1030';
+};
+const galaxies = data.map((d, i) => {
+const r = (d[3] > 0 ? 75 * (Math.log10(d[3]) + 1) : 0) * zoom;
+const th = (d[2] / 24) * 2 * PI + rot;
+const x = 400 + r * Math.sin(th), y = 400 - r * Math.cos(th);
+const on = i === selId;
+const size = on ? 38 : 26;
+const col = C[d[0]];
+return {
+name: d[1], type: T[d[0]], color: col, dist: d[4], facts: d[5], blurb: d[6], url: W + d[7], art: art(d[0], i),
+size, z: on ? 5 : 1,
+left: Math.round((x - size / 2) * 10) / 10, top: Math.round((y - size / 2) * 10) / 10,
+shadow: on ? '0 0 0 3px #070a1a, 0 0 0 5px #ffffff' : '0 0 8px ' + col,
+pick: () => this.setState({ selId: i })
+};
+});
+const rings = [[1,'1 million ly'],[10,'10 million ly'],[100,'100 million ly'],[1000,'1 billion ly']].map((q) => {
+const r = 75 * (Math.log10(q[0]) + 1) * zoom;
+return { size: Math.round(r * 2), left: Math.round(400 - r), label: q[1], labelTop: Math.round(400 - r - 8), labelOpacity: r <= 385 ? 1 : 0 };
+});
+const spokes = [];
+for (let k = 0; k < 12; k++) {
+const ang = (k * 2 / 24) * 2 * PI + rot;
+spokes.push({ deg: Math.round((ang * 180 / PI + 180) * 100) / 100, label: (k * 2) + 'h', lx: Math.round(400 + 380 * Math.sin(ang) - 15), ly: Math.round(400 - 380 * Math.cos(ang) - 7) });
+}
+const deg = ((Math.round(rot * 180 / PI) % 360) + 360) % 360;
+let lastAng = 0;
+const angleOf = (e, rect) => Math.atan2(e.clientX - (rect.left + rect.width / 2), -(e.clientY - (rect.top + rect.height / 2)));
+return {
+galaxies, rings, spokes, sel: galaxies[selId],
+zoom, zoomLabel: zoom.toFixed(2) + 'x', rotDeg: deg, rotLabel: deg + '°',
+spinLabel: this.timer ? 'Stop spin' : 'Auto spin',
+onZoom: (e) => this.setState({ zoom: parseFloat(e.target.value) }),
+onRot: (e) => this.setState({ rot: parseFloat(e.target.value) * PI / 180 }),
+toggleSpin: () => {
+if (this.timer) { clearInterval(this.timer); this.timer = null; this.forceUpdate(); }
+else { this.timer = setInterval(() => this.setState({ rot: ((this.state && this.state.rot) || 0) + 0.004 }), 40); this.forceUpdate(); }
+},
+reset: () => {
+if (this.timer) { clearInterval(this.timer); this.timer = null; }
+this.setState({ rot: 0, zoom: 1 });
+},
+stop: (e) => { e.stopPropagation(); },
+dragStart: (e) => {
+const rect = e.currentTarget.getBoundingClientRect();
+this.drag = { rect: rect, a0: angleOf(e, rect), rot0: (this.state && this.state.rot) || 0 };
+},
+dragMove: (e) => {
+if (!this.drag) return;
+this.setState({ rot: this.drag.rot0 + angleOf(e, this.drag.rect) - this.drag.a0 });
+},
+dragEnd: () => { this.drag = null; }
+};
+}
+}
+</script>
+</body>
+</html>
